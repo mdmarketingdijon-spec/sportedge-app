@@ -150,5 +150,209 @@
   <!-- Mobile Bottom Spacer -->
   <div class="h-8 lg:hidden"></div>
 
+
+<script>
+// SportEdge Navigation
+(function() {
+
+  // === BARRE DE NAVIGATION DU BAS ===
+  const navLinks = document.querySelectorAll('nav a, nav button');
+  const currentPage = 'session-low-outdoor.html';
+  
+  // Map des labels de nav vers leurs destinations
+  const navMap = {
+    'home': 'home-medium-outdoor.html',
+    'progress': 'od-progress.html',
+    'activities': 'od-activities.html',
+    'profile': 'od-profile.html',
+    'bolt': 'od-bolt.html',
+  };
+
+  navLinks.forEach(link => {
+    const label = link.querySelector('span') ? link.querySelector('span').textContent.trim().toLowerCase() : '';
+    const imgAlt = link.querySelector('img') ? link.querySelector('img').alt.toLowerCase() : '';
+    const key = label || imgAlt;
+    
+    for (const [tab, dest] of Object.entries(navMap)) {
+      if (key.includes(tab)) {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          window.location.href = dest;
+        });
+        break;
+      }
+    }
+  });
+
+  // === BOUTONS CTA PRINCIPAUX ===
+  const allButtons = document.querySelectorAll('button, a[href="#"]');
+  
+  allButtons.forEach(btn => {
+    const text = btn.textContent.trim().toLowerCase();
+    
+    // Bouton Start session / Let's go / Start now
+    if (text.includes('start session') || text.includes("start now") || text.includes("let's go") || text.includes("let's start")) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = 'home-medium-outdoor.html';
+      });
+    }
+    
+    // Bouton Done / Complete / Finish
+    if (text.includes('done') || text.includes('complete') || text.includes('finish') || text.includes('great')) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = 'celebration.html';
+      });
+    }
+
+    // Bouton Back to home / Back / Return
+    if (text.includes('back to home') || text.includes('go home') || text.includes('return')) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = 'home-medium-outdoor.html';
+      });
+    }
+
+    // Bouton Save preferences
+    if (text.includes('save')) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.location.href = 'od-profile.html';
+      });
+    }
+  });
+
+  // === ONBOARDING : sélection énergie + lieu ===
+  if (currentPage === 'onboarding.html') {
+    let selectedEnergy = 'medium';
+    let selectedLocation = 'indoor';
+    
+    const energyButtons = document.querySelectorAll('section:first-of-type button, section button');
+    energyButtons.forEach(btn => {
+      const text = btn.textContent.trim().toLowerCase();
+      if (text.includes('low')) {
+        btn.addEventListener('click', function() {
+          selectedEnergy = 'low';
+          highlightButton(this, energyButtons);
+        });
+      } else if (text.includes('medium')) {
+        btn.addEventListener('click', function() {
+          selectedEnergy = 'medium';
+          highlightButton(this, energyButtons);
+        });
+      } else if (text.includes('high')) {
+        btn.addEventListener('click', function() {
+          selectedEnergy = 'high';
+          highlightButton(this, energyButtons);
+        });
+      } else if (text.includes('trainers') || text.includes('outdoor')) {
+        btn.addEventListener('click', function() {
+          selectedLocation = 'outdoor';
+          highlightButton(this, []);
+        });
+      } else if (text.includes('mat') || text.includes('indoor')) {
+        btn.addEventListener('click', function() {
+          selectedLocation = 'indoor';
+          highlightButton(this, []);
+        });
+      }
+    });
+
+    // CTA principal de l'onboarding
+    const ctaBtn = document.querySelector('footer button');
+    if (ctaBtn) {
+      ctaBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (selectedLocation === 'outdoor') {
+          if (selectedEnergy === 'low') window.location.href = 'home-low-outdoor.html';
+          else if (selectedEnergy === 'high') window.location.href = 'home-high-outdoor.html';
+          else window.location.href = 'home-medium-outdoor.html';
+        } else {
+          if (selectedEnergy === 'low') window.location.href = 'home-low.html';
+          else if (selectedEnergy === 'high') window.location.href = 'home-high.html';
+          else window.location.href = 'home-medium.html';
+        }
+      });
+    }
+  }
+
+  // === ACTIVITIES : liens vers bibliothèques ===
+  if (currentPage.includes('activities')) {
+    const categoryMap = {
+      'stretching': 'od-library-stretching.html',
+      'hiit': 'od-library-hiit.html',
+      'cardio': 'od-library-hiit.html',
+      'yoga': 'od-library-yoga.html',
+      'breathwork': 'od-library-yoga.html',
+      'outdoor': 'od-library-outdoor-runs.html',
+      'run': 'od-library-outdoor-runs.html',
+      'strength': 'od-library-strength.html',
+      'body': 'od-library-strength.html',
+      'meditation': 'od-library-meditation.html',
+      'mindful': 'od-library-meditation.html',
+    };
+
+    document.querySelectorAll('button, a, [role="button"]').forEach(el => {
+      const text = el.textContent.trim().toLowerCase();
+      for (const [keyword, dest] of Object.entries(categoryMap)) {
+        if (text.includes(keyword)) {
+          el.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = dest;
+          });
+          break;
+        }
+      }
+    });
+  }
+
+  // === LIBRARY : bouton retour ===
+  if (currentPage.includes('library') || currentPage.includes('session') || 
+      currentPage.includes('celebration') || currentPage.includes('notification') ||
+      currentPage.includes('energy') || currentPage.includes('about')) {
+    
+    const backBtns = document.querySelectorAll('button, a');
+    backBtns.forEach(btn => {
+      const text = btn.textContent.trim().toLowerCase();
+      const hasBackIcon = btn.querySelector('img[alt*="back"], img[alt*="Back"], img[alt*="arrow"]');
+      if (text === 'back' || text === '←' || text === '‹' || hasBackIcon) {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          window.history.back();
+        });
+      }
+    });
+  }
+
+  // === PROFILE : liens overlays ===
+  if (currentPage.includes('profile') && !currentPage.includes('od-')) {
+    document.querySelectorAll('button, a, li, [role="button"]').forEach(el => {
+      const text = el.textContent.trim().toLowerCase();
+      if (text.includes('notification')) {
+        el.addEventListener('click', function(e) { e.preventDefault(); window.location.href = 'notifications.html'; });
+      } else if (text.includes('energy level') || text.includes('default energy')) {
+        el.addEventListener('click', function(e) { e.preventDefault(); window.location.href = 'energy.html'; });
+      } else if (text.includes('about')) {
+        el.addEventListener('click', function(e) { e.preventDefault(); window.location.href = 'about.html'; });
+      } else if (text.includes('training type') || text.includes('preferred')) {
+        el.addEventListener('click', function(e) { e.preventDefault(); window.location.href = 'notifications.html'; });
+      }
+    });
+  }
+
+  // Helper : mettre en surbrillance le bouton sélectionné
+  function highlightButton(selected, group) {
+    group.forEach(btn => {
+      btn.style.border = '2px solid transparent';
+      btn.style.backgroundColor = '#F6F5F3';
+    });
+    selected.style.border = '2px solid #EC9679';
+    selected.style.backgroundColor = '#FDF4F2';
+  }
+
+})();
+</script>
+
 </body>
 </html>
